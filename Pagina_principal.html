@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enquetes Marvel vs DC</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #b30000, #003399, #444);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #222;
+    }
+
+    /* Botão menu (três risquinhos) */
+    .menu-btn {
+      position: absolute;
+      top: 15px;
+      left: 25px;
+      font-size: 28px;
+      cursor: pointer;
+      color: white;
+      z-index: 11;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -250px;
+      width: 250px;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      color: white;
+      transition: 0.3s;
+      padding-top: 60px;
+      z-index: 10;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px 25px;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      transition: background 0.3s;
+    }
+
+    .sidebar a:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Botão adicionar enquete (+) */
+    .add-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: #fff;
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: 0.3s;
+      z-index: 5;
+    }
+
+    .add-btn:hover {
+      transform: scale(1.1);
+      opacity: 0.9;
+    }
+
+    /* Container de enquetes */
+    .polls-container {
+      margin: 80px auto 100px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Cartão da enquete */
+    .poll-card {
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+      transition: transform 0.2s;
+      width: 50%;  
+      min-width: 320px;
+    }
+
+    .poll-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .poll-question {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .poll-option {
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: #eee;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .poll-option:hover {
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: #fff;
+    }
+
+    .vote-count {
+      font-size: 13px;
+      font-weight: normal;
+      margin-left: 10px;
+      color: #333;
+    }
+
+    .chat-section {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .chat-section textarea {
+      width: 100%;
+      height: 50px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chat-section button {
+      padding: 6px 10px;
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      margin-top: 8px;
+      background: #f4f4f4;
+      padding: 8px;
+      border-radius: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    /* Formulário para criar enquete */
+    .form-popup {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      padding: 20px;
+      display: none;
+      z-index: 10;
+      width: 280px;
+    }
+
+    .form-popup input {
+      width: 100%;
+      padding: 7px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .form-popup button {
+      padding: 9px;
+      width: 100%;
+      background: linear-gradient(135deg, #b30000, #003399);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Perfil do usuário logado */
+    #profileContainer {
+      position: fixed;
+      top: 15px;
+      right: 25px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.7);
+      padding: 5px 10px;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      z-index: 12;
+      display: none; /* só aparece se logado */
+    }
+
+    #profileContainer img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    #profileContainer span {
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    #profileContainer button {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: white;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Botão menu -->
+  <div class="menu-btn" onclick="toggleSidebar()">&#9776;</div>
+
+  <!-- Sidebar -->
+  <div id="sidebar" class="sidebar">
+    <a href="home.html">Home</a>
+    <a href="login.html" id="menuLogin">Login</a>
+    <a href="cadastrar.html" id="menuCadastrar">Cadastre-se</a>
+    <a href="contato.html">Contato</a>
+  </div>
+
+  <!-- Perfil do usuário logado -->
+  <div id="profileContainer">
+    <img id="profilePhoto" src="default-photo.png" alt="Foto do usuário">
+    <span id="profileName"></span>
+    <button onclick="logout()">Sair</button>
+  </div>
+
+  <!-- Container de enquetes -->
+  <div id="polls" class="polls-container">
+    <div class="poll-card" data-voted="false">
+      <div class="poll-question">Quem vence essa batalha?</div>
+      <div class="poll-option" onclick="vote(this)">🦸‍♂️ Superman (DC) <span class="vote-count">0 votos</span></div>
+      <div class="poll-option" onclick="vote(this)">🦸‍♂️ Homem de Ferro (Marvel) <span class="vote-count">0 votos</span></div>
+      <button onclick="toggleChat(this)">💬 Abrir Chat</button>
+      <div class="chat-section">
+        <textarea placeholder="Escreva seu comentário..."></textarea>
+        <button onclick="sendComment(this)">Enviar</button>
+        <div class="chat-messages"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botão adicionar -->
+  <div class="add-btn" onclick="toggleForm()">+</div>
+
+  <!-- Formulário de nova enquete -->
+  <div id="form" class="form-popup">
+    <input type="text" id="tema" placeholder="Digite o tema da enquete">
+    <input type="text" id="opcao1" placeholder="Opção 1 (Herói)">
+    <input type="text" id="opcao2" placeholder="Opção 2 (Herói)">
+    <button onclick="addPoll()">Criar Enquete</button>
+  </div>
+
+  <script>
+    // Sidebar toggle
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
+    }
+
+    // Form toggle
+    function toggleForm() {
+      const form = document.getElementById("form");
+      form.style.display = form.style.display === "block" ? "none" : "block";
+    }
+
+    // Adicionar enquete
+    function addPoll() {
+      const tema = document.getElementById("tema").value;
+      const opcao1 = document.getElementById("opcao1").value;
+      const opcao2 = document.getElementById("opcao2").value;
+
+      if (!tema || !opcao1 || !opcao2) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      const polls = document.getElementById("polls");
+
+      const card = document.createElement("div");
+      card.className = "poll-card";
+      card.setAttribute("data-voted", "false");
+
+      card.innerHTML = `
+        <div class="poll-question">${tema}</div>
+        <div class="poll-option" onclick="vote(this)">${opcao1} <span class="vote-count">0 votos</span></div>
+        <div class="poll-option" onclick="vote(this)">${opcao2} <span class="vote-count">0 votos</span></div>
+        <button onclick="toggleChat(this)">💬 Abrir Chat</button>
+        <div class="chat-section">
+          <textarea placeholder="Escreva seu comentário..."></textarea>
+          <button onclick="sendComment(this)">Enviar</button>
+          <div class="chat-messages"></div>
+        </div>
+      `;
+
+      polls.appendChild(card);
+
+      document.getElementById("tema").value = "";
+      document.getElementById("opcao1").value = "";
+      document.getElementById("opcao2").value = "";
+
+      toggleForm();
+    }
+
+    // Votar
+    function vote(el) {
+      const loggedUser = JSON.parse(sessionStorage.getItem('loggedUser'));
+      if(!loggedUser){
+        alert("Você precisa estar logado para votar!");
+        return;
+      }
+
+      const card = el.closest(".poll-card");
+      if (card.getAttribute("data-voted") === "true") {
+        alert("Você já votou nesta enquete!");
+        return;
+      }
+
+      const span = el.querySelector(".vote-count");
+      let votos = parseInt(span.textContent);
+      votos++;
+      span.textContent = votos + (votos === 1 ? " voto" : " votos");
+
+      card.setAttribute("data-voted", "true");
+    }
+
+    // Chat
+    function toggleChat(btn) {
+      const chat = btn.nextElementSibling;
+      chat.style.display = chat.style.display === "block" ? "none" : "block";
+    }
+
+    function sendComment(btn) {
+      const chatSection = btn.parentElement;
+      const textarea = chatSection.querySelector("textarea");
+      const messages = chatSection.querySelector(".chat-messages");
+
+      if (textarea.value.trim() === "") return;
+
+      const msg = document.createElement("div");
+      msg.textContent = textarea.value;
+      messages.appendChild(msg);
+
+      textarea.value = "";
+    }
+
+    // Verificar usuário logado
+    const loggedUser = JSON.parse(sessionStorage.getItem('loggedUser'));
+    if(loggedUser){
+      document.getElementById('profileContainer').style.display = 'flex';
+      document.getElementById('profileName').textContent = loggedUser.username;
+      document.getElementById('profilePhoto').src = loggedUser.photo || 'default-photo.png';
+      // esconder login/cadastro do sidebar
+      document.getElementById('menuLogin').style.display = 'none';
+      document.getElementById('menuCadastrar').style.display = 'none';
+    }
+
+    function logout(){
+      sessionStorage.removeItem('loggedUser');
+      alert("Você saiu da conta!");
+      location.reload();
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro - Confronto Supremo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f0f0; /* cinza claro */
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .form-container {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #000;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    .btn-cadastrar {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1em;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #FF0000, #0000FF); /* gradiente vermelho → azul */
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-cadastrar:hover {
+      opacity: 0.9;
+    }
+
+    .message {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.95em;
+      color: red;
+    }
+
+    a {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      color: #0000FF;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Cadastro</h2>
+    <input type="text" id="username" placeholder="Nome de usuário" required>
+    <input type="email" id="email" placeholder="E-mail" required>
+    <input type="password" id="password" placeholder="Senha" required>
+    <button class="btn-cadastrar" onclick="cadastrar()">Cadastrar</button>
+    <div class="message" id="message"></div>
+    <a href="login.html">Já possui conta? Faça login</a>
+  </div>
+
+  <script>
+    function cadastrar() {
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const message = document.getElementById('message');
+
+      if(!username || !email || !password){
+        message.textContent = "Preencha todos os campos!";
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      // Verifica se usuário ou email já existe
+      if(users.find(u => u.username === username || u.email === email)){
+        message.textContent = "Usuário ou e-mail já cadastrado!";
+        return;
+      }
+
+      users.push({username, email, password});
+      localStorage.setItem('users', JSON.stringify(users));
+
+      message.style.color = "green";
+      message.textContent = "Cadastro realizado com sucesso!";
+      
+      // Limpar campos
+      document.getElementById('username').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confronto Supremo - Home</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #8B0000, #00008B);
+      color: white;
+      height: 100vh;
+      overflow-x: hidden;
+      transition: margin-left 0.3s ease;
+    }
+
+    /* Botão de menu */
+    .menu-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      font-size: 1.5em;
+      background-color: rgba(255,255,255,0.1);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      z-index: 1001;
+    }
+
+    /* Menu lateral */
+    .side-menu {
+      position: fixed;
+      top: 0;
+      left: -250px; /* escondido inicialmente */
+      width: 250px;
+      height: 100%;
+      background-color: rgba(0,0,0,0.9);
+      box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+      padding-top: 60px;
+      display: flex;
+      flex-direction: column;
+      transition: left 0.3s ease;
+      z-index: 1000;
+    }
+
+    .side-menu a {
+      padding: 15px 25px;
+      text-decoration: none;
+      color: white;
+      font-size: 1.2em;
+      transition: background 0.2s ease;
+    }
+
+    .side-menu a:hover {
+      background-color: rgba(255,255,255,0.1);
+    }
+
+    /* Container principal */
+    .main-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 100vh;
+      padding: 0 50px;
+      transition: margin-left 0.3s ease;
+    }
+
+    /* Texto lado esquerdo */
+    .text-section {
+      max-width: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      transition: transform 0.3s ease;
+    }
+
+    .text-section h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      background-color: rgb(255, 255, 255);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-section p {
+      font-size: 1.2em;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .btn-enquetes {
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 1.1em;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0000FF, #FF0000); /* azul para vermelho */
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-enquetes:hover {
+      opacity: 0.9;
+    }
+
+    /* Carrossel lado direito */
+    .carousel-container {
+      max-width: 40%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .carousel {
+      width: 100%;
+      height: 300px; /* altura menor */
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.7);
+    }
+
+    .slides {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 1s ease-in-out;
+    }
+
+    .slides img {
+      width: 80%; /* imagens menores */
+      height: 100%;
+      object-fit: cover;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Botão menu -->
+  <button class="menu-btn" onclick="toggleMenu()">☰ Menu</button>
+
+  <!-- Menu lateral -->
+  <div class="side-menu" id="sideMenu">
+    <a href="login.html">Login</a>
+    <a href="cadastrar.html">Cadastrar-se</a>
+  </div>
+
+  <!-- Conteúdo principal -->
+  <div class="main-container" id="mainContainer">
+    <!-- Texto lado esquerdo -->
+    <div class="text-section" id="textSection">
+      <h1>Bem-vindo ao Confronto Supremo</h1>
+      <p>
+        Este é o espaço definitivo para fãs da <b>Marvel</b> e da <b>DC</b> debaterem,
+        criarem enquetes, votarem em seus heróis, anti-heróis e vilões favoritos
+        e comentarem nos resultados.
+      </p>
+      <p>
+        Participe dos confrontos, escolha seu lado e mostre quem realmente venceria
+        nas batalhas mais épicas dos quadrinhos e do cinema.
+      </p>
+      <button class="btn-enquetes" onclick="window.location.href='Pagina_principal.html'">
+        Ir para as Enquetes
+      </button>
+    </div>
+
+    <!-- Carrossel lado direito -->
+    <div class="carousel-container">
+      <div class="carousel">
+        <div class="slides" id="slides">
+          <img src="img1.png" alt="Imagem 1">
+          <img src="img2.png" alt="Imagem 2">
+          <img src="img3.png" alt="Imagem 3">
+          <img src="img4.jpg" alt="Imagem 4">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Carrossel
+    const slides = document.getElementById("slides");
+    const totalSlides = slides.children.length;
+    let index = 0;
+
+    function showSlide(i) {
+      slides.style.transform = `translateX(${-i * 100}%)`;
+    }
+
+    setInterval(() => {
+      index = (index + 1) % totalSlides;
+      showSlide(index);
+    }, 3000); // troca a cada 3 segundos
+
+    // Menu lateral
+    const sideMenu = document.getElementById("sideMenu");
+    const mainContainer = document.getElementById("mainContainer");
+    const textSection = document.getElementById("textSection");
+    let menuOpen = false;
+
+    function toggleMenu() {
+      menuOpen = !menuOpen;
+      if (menuOpen) {
+        sideMenu.style.left = "0";
+        textSection.style.transform = "translateX(150px)"; // move texto para direita
+      } else {
+        sideMenu.style.left = "-250px";
+        textSection.style.transform = "translateX(0)";
+      }
+    }
+  </script>
+</body>
+</html>
