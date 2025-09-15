@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enquetes Marvel vs DC - Administrador</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #b30000, #003399, #444);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #222;
+    }
+
+    /* Topo (menu + admin) */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(0,0,0,0.7);
+      z-index: 12;
+    }
+
+    /* Botão menu */
+    .menu-btn {
+      font-size: 28px;
+      cursor: pointer;
+      color: white;
+      margin-right: 15px;
+    }
+
+    /* Admin info */
+    #profileContainer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+    }
+
+    #profileContainer img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    #profileContainer span {
+      font-weight: bold;
+    }
+
+    #profileContainer button {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: white;
+      cursor: pointer;
+    }
+
+    /* Barra de pesquisa */
+    .search-container {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-container input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .search-container button {
+      background: linear-gradient(135deg, #b30000, #003399);
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -250px;
+      width: 250px;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      color: white;
+      transition: 0.3s;
+      padding-top: 60px;
+      z-index: 10;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px 25px;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      transition: background 0.3s;
+    }
+
+    .sidebar a:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Botão adicionar enquete (+) */
+    .add-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: #fff;
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: 0.3s;
+      z-index: 5;
+    }
+
+    .add-btn:hover {
+      transform: scale(1.1);
+      opacity: 0.9;
+    }
+
+    /* Container de enquetes */
+    .polls-container {
+      margin: 100px auto 100px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Cartão da enquete */
+    .poll-card {
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+      transition: transform 0.2s;
+      width: 40%;  
+      min-width: 320px;
+      min-height: 200px;
+      position: relative;
+    }
+
+    .poll-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .poll-question {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .poll-option {
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: #eee;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .poll-option:hover {
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: #fff;
+    }
+
+    .vote-count {
+      font-size: 13px;
+      font-weight: normal;
+      margin-left: 10px;
+      color: #333;
+    }
+
+    .chat-section {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .chat-section textarea {
+      width: 100%;
+      height: 50px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chat-section button {
+      padding: 6px 10px;
+      background: linear-gradient(135deg, #b30000, #003399);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      margin-top: 8px;
+      background: #f4f4f4;
+      padding: 8px;
+      border-radius: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .comment {
+      position: relative;
+      padding-right: 60px;
+      margin-bottom: 5px;
+    }
+
+    .delete-comment-btn {
+      position: absolute;
+      right: 5px;
+      top: 2px;
+      background: #b30000;
+      color: white;
+      border: none;
+      padding: 2px 6px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .delete-poll-btn {
+      background: #b30000;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    /* Modal da enquete */
+    .form-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255,255,255,0.98);
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      padding: 25px;
+      display: none;
+      z-index: 20;
+      width: 400px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .form-popup h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #222;
+    }
+
+    .form-popup input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .form-popup button {
+      padding: 12px;
+      width: 100%;
+      background: linear-gradient(135deg, #b30000, #003399);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .form-popup button:hover {
+      opacity: 0.9;
+    }
+
+    /* Fundo escuro atrás do modal */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      z-index: 15;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translate(-50%, -48%);}
+      to {opacity: 1; transform: translate(-50%, -50%);}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar com menu e admin -->
+  <div class="top-bar">
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <div class="menu-btn" onclick="toggleSidebar()">&#9776;</div>
+      <div id="profileContainer">
+        <img id="profilePhoto" src="default-photo.png" alt="Foto do usuário">
+        <span id="profileName">Administrador</span>
+        <button onclick="logout()">Sair</button>
+      </div>
+    </div>
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Pesquisar...">
+      <button onclick="searchPolls()">🔍</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="sidebar" class="sidebar">
+    <a href="home.html">Home</a>
+    <a href="contato.html">Contato</a>
+  </div>
+
+  <!-- Container de enquetes -->
+  <div id="polls" class="polls-container">
+    <div class="poll-card" data-voted="false">
+      <div class="poll-question">Quem vence essa batalha?</div>
+      <div class="poll-option" onclick="vote(this)">🦸‍♂️ Superman (DC) <span class="vote-count">0 votos</span></div>
+      <div class="poll-option" onclick="vote(this)">🦸‍♂️ Homem de Ferro (Marvel) <span class="vote-count">0 votos</span></div>
+      <div style="margin-top:10px;">
+        <button onclick="toggleChat(this)">💬 Abrir Chat</button>
+        <button class="delete-poll-btn" onclick="deletePoll(this)">Excluir Enquete</button>
+      </div>
+      <div class="chat-section">
+        <textarea placeholder="Escreva seu comentário..."></textarea>
+        <button onclick="sendComment(this)">Enviar</button>
+        <div class="chat-messages"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botão adicionar -->
+  <div class="add-btn" onclick="toggleForm()">+</div>
+
+  <!-- Fundo escuro -->
+  <div id="overlay" class="overlay" onclick="toggleForm()"></div>
+
+  <!-- Formulário de nova enquete -->
+  <div id="form" class="form-popup">
+    <h2>Nova Enquete</h2>
+    <input type="text" id="tema" placeholder="Digite o tema da enquete">
+    <input type="text" id="opcao1" placeholder="Opção 1 (Herói)">
+    <input type="text" id="opcao2" placeholder="Opção 2 (Herói)">
+    <button onclick="addPoll()">Criar Enquete</button>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
+    }
+
+    function toggleForm() {
+      const form = document.getElementById("form");
+      const overlay = document.getElementById("overlay");
+      if (form.style.display === "block") {
+        form.style.display = "none";
+        overlay.style.display = "none";
+      } else {
+        form.style.display = "block";
+        overlay.style.display = "block";
+      }
+    }
+
+    function addPoll() {
+      const tema = document.getElementById("tema").value;
+      const opcao1 = document.getElementById("opcao1").value;
+      const opcao2 = document.getElementById("opcao2").value;
+
+      if (!tema || !opcao1 || !opcao2) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      const polls = document.getElementById("polls");
+
+      const card = document.createElement("div");
+      card.className = "poll-card";
+      card.setAttribute("data-voted", "false");
+
+      card.innerHTML = `
+        <div class="poll-question">${tema}</div>
+        <div class="poll-option" onclick="vote(this)">${opcao1} <span class="vote-count">0 votos</span></div>
+        <div class="poll-option" onclick="vote(this)">${opcao2} <span class="vote-count">0 votos</span></div>
+        <div style="margin-top:10px;">
+          <button onclick="toggleChat(this)">💬 Abrir Chat</button>
+          <button class="delete-poll-btn" onclick="deletePoll(this)">Excluir Enquete</button>
+        </div>
+        <div class="chat-section">
+          <textarea placeholder="Escreva seu comentário..."></textarea>
+          <button onclick="sendComment(this)">Enviar</button>
+          <div class="chat-messages"></div>
+        </div>
+      `;
+
+      polls.appendChild(card);
+
+      document.getElementById("tema").value = "";
+      document.getElementById("opcao1").value = "";
+      document.getElementById("opcao2").value = "";
+
+      toggleForm();
+    }
+
+    function vote(el) {
+      const card = el.closest(".poll-card");
+      if (card.getAttribute("data-voted") === "true") {
+        alert("Você já votou nesta enquete!");
+        return;
+      }
+      const span = el.querySelector(".vote-count");
+      let votos = parseInt(span.textContent);
+      votos++;
+      span.textContent = votos + (votos === 1 ? " voto" : " votos");
+      card.setAttribute("data-voted", "true");
+    }
+
+    function toggleChat(btn) {
+      const chat = btn.parentElement.nextElementSibling;
+      chat.style.display = chat.style.display === "block" ? "none" : "block";
+    }
+
+    function sendComment(btn) {
+      const chatSection = btn.parentElement;
+      const textarea = chatSection.querySelector("textarea");
+      const messages = chatSection.querySelector(".chat-messages");
+
+      if (textarea.value.trim() === "") return;
+
+      const msg = document.createElement("div");
+      msg.className = "comment";
+      msg.innerHTML = `
+        ${textarea.value}
+        <button class="delete-comment-btn" onclick="deleteComment(this)">Excluir</button>
+      `;
+      messages.appendChild(msg);
+      textarea.value = "";
+    }
+
+    function searchPolls() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+      const polls = document.querySelectorAll(".poll-card");
+      polls.forEach(poll => {
+        const text = poll.textContent.toLowerCase();
+        poll.style.display = text.includes(input) ? "block" : "none";
+      });
+    }
+
+    function deletePoll(btn) {
+      const card = btn.closest(".poll-card");
+      card.remove();
+    }
+
+    function deleteComment(btn) {
+      const comment = btn.closest(".comment");
+      comment.remove();
+    }
+
+    function logout(){
+      alert("Administrador saiu da conta!");
+      location.reload();
+    }
+  </script>
+
+</body>
+</html>

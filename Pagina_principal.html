@@ -78,6 +78,33 @@
       opacity: 0.9;
     }
 
+    /* Barra de pesquisa */
+    .search-container {
+      position: absolute;
+      top: 15px;
+      right: 25px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-container input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .search-container button {
+      background: linear-gradient(135deg, #ffffff, #ebecec);
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
     /* Container de enquetes */
     .polls-container {
       margin: 80px auto 100px;
@@ -91,12 +118,13 @@
     .poll-card {
       background: rgba(255,255,255,0.9);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 25px;
+      margin-bottom: 25px;
       box-shadow: 0 3px 8px rgba(0,0,0,0.25);
       transition: transform 0.2s;
-      width: 50%;  
+      width: 40%;  
       min-width: 320px;
+      min-height: 200px;
     }
 
     .poll-card:hover {
@@ -104,21 +132,21 @@
     }
 
     .poll-question {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: bold;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       text-align: center;
     }
 
     .poll-option {
-      padding: 10px;
+      padding: 12px;
       margin-bottom: 10px;
       border-radius: 10px;
       background: #eee;
       cursor: pointer;
       transition: all 0.3s;
       text-align: center;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: bold;
       display: flex;
       justify-content: space-between;
@@ -170,43 +198,75 @@
       font-size: 13px;
     }
 
-    /* Formulário para criar enquete */
+    /* Modal da enquete */
     .form-popup {
       position: fixed;
-      bottom: 90px;
-      right: 20px;
-      background: rgba(255,255,255,0.95);
-      border-radius: 12px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-      padding: 20px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255,255,255,0.98);
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      padding: 25px;
       display: none;
-      z-index: 10;
-      width: 280px;
+      z-index: 20;
+      width: 400px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .form-popup h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #222;
     }
 
     .form-popup input {
       width: 100%;
-      padding: 7px;
-      margin-bottom: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
       border-radius: 8px;
       border: 1px solid #ccc;
+      font-size: 15px;
     }
 
     .form-popup button {
-      padding: 9px;
+      padding: 12px;
       width: 100%;
       background: linear-gradient(135deg, #b30000, #003399);
       border: none;
       color: white;
       border-radius: 8px;
       cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .form-popup button:hover {
+      opacity: 0.9;
+    }
+
+    /* Fundo escuro atrás do modal */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      z-index: 15;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translate(-50%, -48%);}
+      to {opacity: 1; transform: translate(-50%, -50%);}
     }
 
     /* Perfil do usuário logado */
     #profileContainer {
       position: fixed;
       top: 15px;
-      right: 25px;
+      right: 120px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -239,7 +299,6 @@
       color: white;
       cursor: pointer;
     }
-
   </style>
 </head>
 <body>
@@ -253,6 +312,12 @@
     <a href="login.html" id="menuLogin">Login</a>
     <a href="cadastrar.html" id="menuCadastrar">Cadastre-se</a>
     <a href="contato.html">Contato</a>
+  </div>
+
+  <!-- Barra de pesquisa -->
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Pesquisar...">
+    <button onclick="searchPolls()">🔍</button>
   </div>
 
   <!-- Perfil do usuário logado -->
@@ -280,8 +345,12 @@
   <!-- Botão adicionar -->
   <div class="add-btn" onclick="toggleForm()">+</div>
 
-  <!-- Formulário de nova enquete -->
+  <!-- Fundo escuro -->
+  <div id="overlay" class="overlay" onclick="toggleForm()"></div>
+
+  <!-- Formulário de nova enquete no centro -->
   <div id="form" class="form-popup">
+    <h2>Nova Enquete</h2>
     <input type="text" id="tema" placeholder="Digite o tema da enquete">
     <input type="text" id="opcao1" placeholder="Opção 1 (Herói)">
     <input type="text" id="opcao2" placeholder="Opção 2 (Herói)">
@@ -295,10 +364,18 @@
       sidebar.style.left = sidebar.style.left === "0px" ? "-250px" : "0px";
     }
 
-    // Form toggle
+    // Abrir/fechar formulário no centro
     function toggleForm() {
       const form = document.getElementById("form");
-      form.style.display = form.style.display === "block" ? "none" : "block";
+      const overlay = document.getElementById("overlay");
+
+      if (form.style.display === "block") {
+        form.style.display = "none";
+        overlay.style.display = "none";
+      } else {
+        form.style.display = "block";
+        overlay.style.display = "block";
+      }
     }
 
     // Adicionar enquete
@@ -381,13 +458,23 @@
       textarea.value = "";
     }
 
+    // Pesquisa
+    function searchPolls() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+      const polls = document.querySelectorAll(".poll-card");
+
+      polls.forEach(poll => {
+        const text = poll.textContent.toLowerCase();
+        poll.style.display = text.includes(input) ? "block" : "none";
+      });
+    }
+
     // Verificar usuário logado
     const loggedUser = JSON.parse(sessionStorage.getItem('loggedUser'));
     if(loggedUser){
       document.getElementById('profileContainer').style.display = 'flex';
       document.getElementById('profileName').textContent = loggedUser.username;
       document.getElementById('profilePhoto').src = loggedUser.photo || 'default-photo.png';
-      // esconder login/cadastro do sidebar
       document.getElementById('menuLogin').style.display = 'none';
       document.getElementById('menuCadastrar').style.display = 'none';
     }
